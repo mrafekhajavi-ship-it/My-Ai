@@ -3,7 +3,6 @@ const multer = require('multer');
 const OpenAI = require('openai');
 const fs = require('fs');
 const path = require('path');
-const AdmZip = require('adm-zip');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -23,10 +22,10 @@ const storage = multer.diskStorage({
     filename: (req, file, cb) => cb(null, `${Date.now()}-${file.originalname}`)
 });
 
-// تغییر به upload.array برای پشتیبانی از چند فایل
+// تغییر به array برای دریافت چندین فایل
 const upload = multer({ 
     storage: storage,
-    limits: { fileSize: 20 * 1024 * 1024 } 
+    limits: { fileSize: 10 * 1024 * 1024 } 
 });
 
 app.use(express.static('public'));
@@ -36,31 +35,17 @@ app.post('/chat', upload.array('files'), async (req, res) => {
     let uploadedFiles = [];
     try {
         const { message, selectedModel } = req.body;
-        const files = req.files; // تغییر از req.file به req.files
+        const files = req.files; 
         let finalMessage = message || '';
 
         if (files && files.length > 0) {
+            const textExtensions = ['.txt', '.js', '.php', '.json', '.html', '.css', '.md', '.log', '.yml', '.yaml'];
+            
             for (const file of files) {
                 uploadedFiles.push(file.path);
                 const ext = path.extname(file.originalname).toLowerCase();
-                const textExtensions = ['.txt', '.js', '.php', '.json', '.html', '.css', '.md', '.log', '.yml', '.yaml'];
 
-                if (ext === '.zip') {
-                    try {
-                        const zip = new AdmZip(file.path);
-                        const zipEntries = zip.getEntries();
-                        let zipContent = `\n\n--- محتوای فایل‌های داخل ZIP (${file.originalname}) ---\n`;
-                        zipEntries.forEach((entry) => {
-                            if (!entry.isDirectory && textExtensions.includes(path.extname(entry.entryName).toLowerCase())) {
-                                const content = entry.getData().toString('utf8');
-                                zipContent += `\n[فایل: ${entry.entryName}]\n${content}\n`;
-                            }
-                        });
-                        finalMessage += zipContent;
-                    } catch (e) {
-                        finalMessage += `\n\n[خطا در خواندن ZIP: ${file.originalname}]`;
-                    }
-                } else if (textExtensions.includes(ext)) {
+                if (textExtensions.includes(ext)) {
                     const content = fs.readFileSync(file.path, 'utf8');
                     finalMessage += `\n\n--- فایل: ${file.originalname} ---\n${content}`;
                 } else {
@@ -74,7 +59,7 @@ app.post('/chat', upload.array('files'), async (req, res) => {
             messages: [{ role: "user", content: finalMessage }],
         });
 
-        // پاکسازی تمام فایل‌ها
+        // پاکسازی فایل‌ها
         uploadedFiles.forEach(f => { if (fs.existsSync(f)) fs.unlinkSync(f); });
 
         res.json({ reply: response.choices[0].message.content });
