@@ -7,7 +7,7 @@ const path = require('path');
 const app = express();
 const port = process.env.PORT || 3000;
 
-// ۱. اطمینان از وجود پوشه آپلود (بسیار مهم برای رفع ارور Connection Error)
+// ۱. ساخت خودکار پوشه آپلود
 const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
@@ -25,10 +25,15 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage: storage });
 
-// تنظیمات OpenAI با آدرس FreeModel
+// ۲. تنظیمات OpenAI با کلید جدید شما و ساختار هدر استاندارد
+const NEW_API_KEY = 'fm_5c13839f86e31b9e7bdbb7bcda3aef9f9598d88f12a9a2bb';
+
 const openai = new OpenAI({
-    apiKey: 'secret-5c13839f86e31b9e7bdbb7bcda3aef9f9598d88f12a9a2bb', // کلید شما
-    baseURL: 'https://freemodel.in/v1'
+    apiKey: NEW_API_KEY,
+    baseURL: 'https://freemodel.in/v1',
+    defaultHeaders: {
+        'Authorization': `Bearer ${NEW_API_KEY}`
+    }
 });
 
 app.use(express.static('public'));
@@ -39,9 +44,13 @@ app.post('/chat', upload.single('file'), async (req, res) => {
         const { message, selectedModel } = req.body;
         const file = req.file;
 
-        let content = [{ type: "text", text: message }];
+        if (!message && !file) {
+            return res.status(400).json({ error: 'پیامی یا فایلی ارسال نشده است.' });
+        }
 
-        // اگر فایلی آپلود شده باشه، به پیام اضافه میشه
+        let content = [{ type: "text", text: message || "" }];
+
+        // اگر فایل آپلود شده باشد
         if (file) {
             content.push({
                 type: "input_file",
@@ -53,19 +62,24 @@ app.post('/chat', upload.single('file'), async (req, res) => {
         }
 
         const response = await openai.chat.completions.create({
-            model: selectedModel,
+            model: selectedModel || 'Claude Haiku 5.5',
             messages: [{ role: "user", content: content }],
         });
+
+        // حذف فایل از سرور بعد از ارسال پاسخ برای جلوگیری از پر شدن حافظه Render
+        if (file) {
+            fs.unlinkSync(file.path);
+        }
 
         res.json({ reply: response.choices[0].message.content });
 
     } catch (error) {
-        console.error('❌ Error:', error.message);
-        res.status(500).json({ error: error.message });
+        console.error('❌ API Error:', error.message);
+        // اگر ارور 401 بود، پیام دقیق را به کاربر نشان بده
+        res.status(error.status || 500).json({ error: error.message });
     }
 });
 
 app.listen(port, () => {
     console.log(`🚀 Server running at http://localhost:${port}`);
 });
- 
