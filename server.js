@@ -11,7 +11,11 @@ const upload = multer({ dest: 'uploads/' });
 app.use(express.json());
 app.use(express.static('public'));
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// اصلاح شده: اضافه کردن baseURL برای کار با FreeModel
+const openai = new OpenAI({ 
+    apiKey: process.env.OPENAI_API_KEY,
+    baseURL: "https://freemodel.in/v1" 
+});
 
 app.post('/chat', upload.single('file'), async (req, res) => {
     try {
@@ -21,8 +25,10 @@ app.post('/chat', upload.single('file'), async (req, res) => {
 
         if (req.file) {
             const filePath = req.file.path;
+            // خواندن محتوای فایل (متنی)
             fileContent = fs.readFileSync(filePath, 'utf8');
             userMessage = `Context from file: ${fileContent}\n\nUser Question: ${userMessage}`;
+            // حذف فایل از پوشه uploads بعد از خواندن برای جلوگیری از پر شدن حافظه
             fs.unlinkSync(filePath);
         }
 
@@ -33,7 +39,7 @@ app.post('/chat', upload.single('file'), async (req, res) => {
 
         res.json({ reply: completion.choices[0].message.content });
     } catch (error) {
-        console.error(error);
+        console.error("Error details:", error);
         res.status(500).json({ error: error.message });
     }
 });
