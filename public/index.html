@@ -8,26 +8,68 @@
         #chat-container { width: 100%; max-width: 600px; background: white; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); padding: 20px; }
         #messages { height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; border-radius: 5px; background: #fff; }
         .input-area { display: flex; flex-direction: column; gap: 10px; }
-        input[type="text"], select { padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+        input[type="text"], select, input[type="file"] { padding: 10px; border-radius: 5px; border: 1px solid #ccc; font-family: Tahoma; }
         button { padding: 10px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        .user-msg { color: #0056b3; text-align: left; margin: 5px 0; }
+        button:hover { background: #218838; }
+        .user-msg { color: #0056b3; text-align: left; margin: 5px 0; direction: ltr; }
         .ai-msg { color: #1e7e34; text-align: right; margin: 5px 0; }
+        optgroup { font-weight: bold; color: #555; }
     </style>
 </head>
 <body>
+
 <div id="chat-container">
     <div id="messages"></div>
     <div class="input-area">
+        <!-- لیست کامل ۳۷ مدل اضافه شد -->
         <select id="modelSelect">
-            <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
-            <option value="gpt-4o">GPT-4o</option>
-            <option value="gpt-4-turbo">GPT-4 Turbo</option>
+            <optgroup label="مدل‌های رایگان (Free Plan)">
+                <option value="Claude Haiku 5.5">Claude Haiku 5.5</option>
+                <option value="GPT-6.2 Astra">GPT-6.2 Astra</option>
+                <option value="GPT-6 Luna">GPT-6 Luna</option>
+                <option value="Grok 4.6">Grok 4.6</option>
+                <option value="Grok 4.7">Grok 4.7</option>
+                <option value="DeepSeek V4.1 Flash 1017">DeepSeek V4.1 Flash 1017</option>
+                <option value="Qwen 3.8 Omni Flash">Qwen 3.8 Omni Flash</option>
+                <option value="GLM-5.3 Flash">GLM-5.3 Flash</option>
+            </optgroup>
+            <optgroup label="مدل‌های پیشرفته (Other)">
+                <option value="Claude Opus 5.5">Claude Opus 5.5</option>
+                <option value="Claude Sonnet 5">Claude Sonnet 5</option>
+                <option value="Claude Opus 4.8">Claude Opus 4.8</option>
+                <option value="Claude Sonnet 4.6">Claude Sonnet 4.6</option>
+                <option value="Claude Opus 4.7">Claude Opus 4.7</option>
+                <option value="GPT-6 Astra">GPT-6 Astra</option>
+                <option value="GPT-6.1 Sol">GPT-6.1 Sol</option>
+                <option value="GPT-6.2 Sol">GPT-6.2 Sol</option>
+                <option value="GPT-6 Sol">GPT-6 Sol</option>
+                <option value="GPT-6.1 Terra">GPT-6.1 Terra</option>
+                <option value="GPT-5.6 Luna">GPT-5.6 Luna</option>
+                <option value="GPT-5.6 Sol">GPT-5.6 Sol</option>
+                <option value="GPT-5.6 Terra">GPT-5.6 Terra</option>
+                <option value="GPT-5.5">GPT-5.5</option>
+                <option value="Codex Auto Review">Codex Auto Review</option>
+                <option value="Gemini 3.1 Pro">Gemini 3.1 Pro</option>
+                <option value="Grok 4.5">Grok 4.5</option>
+                <option value="DeepSeek-V4-Pro-0813">DeepSeek-V4-Pro-0813</option>
+                <option value="DeepSeek V4 Flash">DeepSeek V4 Flash</option>
+                <option value="DeepSeek V4 Flash Vision (exp)">DeepSeek V4 Flash Vision</option>
+                <option value="DeepSeek V4 Pro">DeepSeek V4 Pro</option>
+                <option value="Qwen3.8 Max">Qwen3.8 Max</option>
+                <option value="Qwen 3.8 Flash">Qwen 3.8 Flash</option>
+                <option value="Kimi K3">Kimi K3</option>
+                <option value="Kimi K2.5">Kimi K2.5</option>
+                <option value="GLM-5.3">GLM-5.3</option>
+                <option value="MiniMax M3.1 Flash">MiniMax M3.1 Flash</option>
+            </optgroup>
         </select>
+
         <input type="text" id="msgInput" placeholder="پیام خود را بنویسید...">
         <input type="file" id="fileInput">
         <button onclick="send()">ارسال</button>
     </div>
 </div>
+
 <script>
     async function send() {
         const msgInput = document.getElementById('msgInput');
@@ -35,23 +77,42 @@
         const modelSelect = document.getElementById('modelSelect');
         const messagesDiv = document.getElementById('messages');
 
+        if (!msgInput.value.trim() && !fileInput.files[0]) return;
+
         const formData = new FormData();
         formData.append('message', msgInput.value);
         formData.append('selectedModel', modelSelect.value);
         if (fileInput.files[0]) formData.append('file', fileInput.files[0]);
 
-        messagesDiv.innerHTML += `<p class="user-msg"><b>شما:</b> ${msgInput.value}</p>`;
+        // نمایش پیام کاربر در چت
+        const userText = msgInput.value || "ارسال فایل...";
+        messagesDiv.innerHTML += `<p class="user-msg"><b style="color:#0056b3">شما:</b> ${userText}</p>`;
         
+        // ذخیره موقت پیام برای پاک کردن ورودی
+        const currentMsg = msgInput.value;
+        msgInput.value = '';
+
         try {
             const response = await fetch('/chat', { method: 'POST', body: formData });
             const data = await response.json();
-            if(data.error) messagesDiv.innerHTML += `<p style="color:red">خطا: ${data.error}</p>`;
-            else messagesDiv.innerHTML += `<p class="ai-msg"><b>AI:</b> ${data.reply}</p>`;
-        } catch (e) { messagesDiv.innerHTML += `<p style="color:red">خطا در اتصال!</p>`; }
+            
+            if(data.error) {
+                messagesDiv.innerHTML += `<p style="color:red; text-align:center;">خطا: ${data.error}</p>`;
+            } else {
+                messagesDiv.innerHTML += `<p class="ai-msg"><b style="color:#1e7e34">AI (${modelSelect.value}):</b> ${data.reply}</p>`;
+            }
+        } catch (e) { 
+            messagesDiv.innerHTML += `<p style="color:red; text-align:center;">خطا در اتصال به سرور!</p>`; 
+        }
         
-        msgInput.value = '';
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
+
+    // اجازه ارسال با کلید Enter
+    document.getElementById('msgInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') send();
+    });
 </script>
+
 </body>
 </html>
