@@ -3,293 +3,207 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Claude Style AI</title>
+    <title>Claude AI Interface</title>
     <style>
         :root {
-            --bg-color: #f7f7f5;
-            --card-bg: #ffffff;
-            --text-color: #383838;
-            --border-color: #e5e5df;
-            --accent-color: #cc785c;
-            --accent-hover: #b8694f;
-            --user-bubble: #f1f1ef;
-            --ai-bubble: #ffffff;
+            --bg: #f7f7f5;
+            --card: #ffffff;
+            --text: #383838;
+            --border: #e5e5df;
+            --accent: #cc785c;
+            --user-bg: #f1f1ef;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background: var(--bg-color); 
-            color: var(--text-color);
-            display: flex; 
-            flex-direction: column;
-            align-items: center; 
-            height: 100vh;
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
             margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
         }
 
         header {
-            width: 100%;
-            max-width: 800px;
             padding: 15px 20px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--border-color);
-            background: var(--bg-color);
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
         }
 
-        select {
-            padding: 8px 12px;
-            background: var(--card-bg);
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 14px;
-            outline: none;
-            cursor: pointer;
-        }
-
-        #messages { 
-            flex: 1; 
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
             width: 100%;
             max-width: 800px;
-            overflow-y: auto; 
-            padding: 20px; 
+            margin: 0 auto;
             display: flex;
             flex-direction: column;
             gap: 20px;
         }
 
-        .message-row {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            max-width: 85%;
-        }
-
+        .msg-row { display: flex; flex-direction: column; max-width: 85%; }
         .user-row { align-self: flex-end; }
         .ai-row { align-self: flex-start; width: 100%; max-width: 100%; }
 
-        .message {
-            padding: 15px 20px;
+        .msg {
+            padding: 14px 18px;
             border-radius: 12px;
             line-height: 1.7;
             font-size: 15px;
-            word-wrap: break-word;
         }
+        .user-msg { background: var(--user-bg); border-top-left-radius: 4px; }
+        .ai-msg { background: var(--card); border: 1px solid var(--border); border-top-right-radius: 4px; }
+        .error-msg { background: #fdf2f2; color: #d93838; border: 1px solid #f8d7d7; }
 
-        .user-msg { 
-            background: var(--user-bubble); 
-            color: var(--text-color);
-            border-top-left-radius: 4px;
-        }
-
-        .ai-msg { 
-            background: var(--ai-bubble); 
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            border-top-right-radius: 4px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
-        }
-
-        .input-container {
-            width: 100%;
-            max-width: 800px;
+        .input-area {
             padding: 20px;
-            background: var(--bg-color);
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
         }
 
         .input-box {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
+            background: var(--card);
+            border: 1px solid var(--border);
             border-radius: 16px;
             padding: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         }
 
         textarea {
             width: 100%;
-            background: transparent;
             border: none;
-            color: var(--text-color);
+            outline: none;
+            resize: none;
             font-family: inherit;
             font-size: 15px;
-            resize: none;
-            outline: none;
             min-height: 40px;
-            max-height: 120px;
+            max-height: 150px;
         }
 
-        .input-footer {
+        .footer {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-top: 1px solid #f1f1ef;
-            padding-top: 8px;
+            margin-top: 10px;
         }
 
-        .file-label {
-            font-size: 13px;
-            color: #777;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
+        .file-btn { font-size: 13px; color: #777; cursor: pointer; }
         input[type="file"] { display: none; }
 
-        button { 
-            background: var(--accent-color); 
-            color: white; 
-            border: none; 
-            border-radius: 8px; 
-            padding: 8px 16px;
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
             font-weight: 600;
-            cursor: pointer; 
-            transition: background 0.2s;
-            font-family: inherit;
         }
-
-        button:hover { background: var(--accent-hover); }
-
-        .error-msg {
-            color: #d93838;
-            background: #fdf2f2;
-            border: 1px solid #f8d7d7;
-        }
+        button:disabled { background: #ccc; }
     </style>
 </head>
 <body>
 
-    <header>
-        <span style="font-weight: bold; font-size: 16px; color: #555;">Claude Web</span>
-        <select id="modelSelect">
-            <optgroup label="مدل‌های رایگان (Free Plan)">
-                <option value="Claude Haiku 5.5">Claude Haiku 5.5 (Free)</option>
-                <option value="GPT-6.2 Astra">GPT-6.2 Astra (Free)</option>
-                <option value="GPT-6 Luna">GPT-6 Luna (Free)</option>
-                <option value="Grok 4.6">Grok 4.6 (Free)</option>
-                <option value="Grok 4.7">Grok 4.7 (Free)</option>
-                <option value="DeepSeek V4.1 Flash 1017">DeepSeek V4.1 Flash (Free)</option>
-                <option value="Qwen 3.8 Omni Flash">Qwen 3.8 Omni Flash (Free)</option>
-                <option value="GLM-5.3 Flash">GLM-5.3 Flash (Free)</option>
-            </optgroup>
-            <optgroup label="سایر مدل‌ها">
-                <option value="Claude Opus 5.5">Claude Opus 5.5</option>
-                <option value="Claude Sonnet 5">Claude Sonnet 5</option>
-                <option value="GPT-6 Astra">GPT-6 Astra</option>
-                <option value="Gemini 3.1 Pro">Gemini 3.1 Pro</option>
-                <option value="DeepSeek V4 Pro">DeepSeek V4 Pro</option>
-            </optgroup>
-        </select>
-    </header>
+<header>
+    <span style="font-weight: bold;">Claude Interface</span>
+    <select id="modelSelect">
+        <option value="Claude Haiku 5.5">Claude Haiku 5.5</option>
+        <option value="GPT-6.2 Astra">GPT-6.2 Astra</option>
+        <option value="Grok 4.6">Grok 4.6</option>
+    </select>
+</header>
 
-    <div id="messages">
-        <div class="message-row ai-row">
-            <div class="message ai-msg">درود! من آماده‌ام. چطور می‌توانم در نوشتن پلاگین‌های PocketMine یا تحلیل کدها به شما کمک کنم؟</div>
+<div id="messages"></div>
+
+<div class="input-area">
+    <div class="input-box">
+        <textarea id="msgInput" placeholder="پیام خود را بنویسید..." rows="1"></textarea>
+        <div class="footer">
+            <label class="file-btn">
+                📎 انتخاب فایل
+                <input type="file" id="fileInput" onchange="document.getElementById('fn').textContent = this.files[0].name">
+            </label>
+            <span id="fn" style="font-size: 11px; color: #999;"></span>
+            <button id="sendBtn">ارسال ↗</button>
         </div>
     </div>
-
-    <div class="input-container">
-        <div class="input-box">
-            <textarea id="msgInput" placeholder="پیام خود را بنویسید..." rows="1" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'"></textarea>
-            
-            <div class="input-footer">
-                <label class="file-label">
-                    📎 انتخاب فایل
-                    <input type="file" id="fileInput" onchange="updateFileName()">
-                </label>
-                <span id="fileNameDisplay" style="font-size: 12px; color: #666;"></span>
-                <button id="sendBtn">ارسال ↗</button>
-            </div>
-        </div>
-    </div>
+</div>
 
 <script>
-    function updateFileName() {
-        const fileInput = document.getElementById('fileInput');
-        const display = document.getElementById('fileNameDisplay');
-        if (fileInput.files[0]) {
-            display.textContent = fileInput.files[0].name;
-        } else {
-            display.textContent = '';
-        }
-    }
+    const msgInput = document.getElementById('msgInput');
+    const fileInput = document.getElementById('fileInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const messagesDiv = document.getElementById('messages');
 
-    async function send() {
-        const msgInput = document.getElementById('msgInput');
-        const fileInput = document.getElementById('fileInput');
-        const modelSelect = document.getElementById('modelSelect');
-        const messagesDiv = document.getElementById('messages');
-        const display = document.getElementById('fileNameDisplay');
+    // تنظیم خودکار ارتفاع متن
+    msgInput.oninput = () => {
+        msgInput.style.height = 'auto';
+        msgInput.style.height = msgInput.scrollHeight + 'px';
+    };
 
+    async function sendMessage() {
         const text = msgInput.value.trim();
         const file = fileInput.files[0];
+        const model = document.getElementById('modelSelect').value;
 
         if (!text && !file) return;
 
-        let userContent = text || "";
-        if (file) {
-            userContent += (text ? "<br>" : "") + `<small style="color:#666">📁 فایل پیوست: ${file.name}</small>`;
-        }
-
-        messagesDiv.innerHTML += `
-            <div class="message-row user-row">
-                <div class="message user-msg">${userContent}</div>
-            </div>`;
+        // نمایش پیام کاربر
+        let userHtml = text;
+        if (file) userHtml += `<br><small style="color:#888">📁 ${file.name}</small>`;
         
-        msgInput.value = '';
-        msgInput.style.height = 'auto';
-        fileInput.value = '';
-        display.textContent = '';
+        messagesDiv.innerHTML += `
+            <div class="msg-row user-row"><div class="msg user-msg">${userHtml}</div></div>
+        `;
+        
+        // آماده‌سازی ارسال
+        sendBtn.disabled = true;
+        sendBtn.textContent = "...";
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
 
         const formData = new FormData();
         formData.append('message', text);
-        formData.append('selectedModel', modelSelect.value);
+        formData.append('selectedModel', model);
         if (file) formData.append('file', file);
 
         try {
-            const response = await fetch('/chat', { 
-                method: 'POST', 
-                body: formData 
+            const response = await fetch('/chat', {
+                method: 'POST',
+                body: formData
             });
-            
+
             const data = await response.json();
-            
-            if (!response.ok) {
-                throw new Error(data.error || 'خطا در سرور');
-            }
+
+            if (!response.ok) throw new Error(data.error || 'خطای نامشخص');
 
             messagesDiv.innerHTML += `
-                <div class="message-row ai-row">
-                    <div class="message ai-msg">${data.reply}</div>
-                </div>`;
-        } catch (e) { 
+                <div class="msg-row ai-row"><div class="msg ai-msg">${data.reply}</div></div>
+            `;
+        } catch (err) {
             messagesDiv.innerHTML += `
-                <div class="message-row ai-row">
-                    <div class="message ai-msg error-msg">خطا: ${e.message}</div>
-                </div>`; 
+                <div class="msg-row ai-row"><div class="msg ai-msg error-msg">خطا: ${err.message}</div></div>
+            `;
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.textContent = "ارسال ↗";
+            msgInput.value = '';
+            msgInput.style.height = 'auto';
+            fileInput.value = '';
+            document.getElementById('fn').textContent = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
-        
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
 
-    document.getElementById('sendBtn').addEventListener('click', send);
-
-    document.getElementById('msgInput').addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            send();
-        }
-    });
+    sendBtn.onclick = sendMessage;
+    msgInput.onkeydown = (e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } };
 </script>
 
 </body>
