@@ -6,11 +6,11 @@
     <title>Claude Style AI</title>
     <style>
         :root {
-            --bg-color: #f7f7f5; /* رنگ پس‌زمینه خاص کلود */
+            --bg-color: #f7f7f5;
             --card-bg: #ffffff;
             --text-color: #383838;
             --border-color: #e5e5df;
-            --accent-color: #cc785c; /* رنگ نارنجی معروف کلود */
+            --accent-color: #cc785c;
             --accent-hover: #b8694f;
             --user-bubble: #f1f1ef;
             --ai-bubble: #ffffff;
@@ -29,7 +29,6 @@
             margin: 0;
         }
 
-        /* هدر بالا برای انتخاب مدل */
         header {
             width: 100%;
             max-width: 800px;
@@ -53,7 +52,6 @@
             cursor: pointer;
         }
 
-        /* بخش پیام‌ها */
         #messages { 
             flex: 1; 
             width: 100%;
@@ -97,7 +95,6 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.02);
         }
 
-        /* کادر ورودی پایین (شبیه کلود) */
         .input-container {
             width: 100%;
             max-width: 800px;
@@ -196,13 +193,13 @@
 
     <div id="messages">
         <div class="message-row ai-row">
-            <div class="message ai-msg">درود! من آماده‌ام. چطور می‌توانم در نوشتن، برنامه‌نویسی یا تحلیل فایل‌ها به شما کمک کنم؟</div>
+            <div class="message ai-msg">درود! من آماده‌ام. چطور می‌توانم در نوشتن پلاگین‌های PocketMine یا تحلیل کدها به شما کمک کنم؟</div>
         </div>
     </div>
 
     <div class="input-container">
         <div class="input-box">
-            <textarea id="msgInput" placeholder="پیام خود را به کلود بنویسید..." rows="1" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'"></textarea>
+            <textarea id="msgInput" placeholder="پیام خود را بنویسید..." rows="1" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'"></textarea>
             
             <div class="input-footer">
                 <label class="file-label">
@@ -210,7 +207,7 @@
                     <input type="file" id="fileInput" onchange="updateFileName()">
                 </label>
                 <span id="fileNameDisplay" style="font-size: 12px; color: #666;"></span>
-                <button onclick="send()">ارسال ↗</button>
+                <button id="sendBtn">ارسال ↗</button>
             </div>
         </div>
     </div>
@@ -238,16 +235,16 @@
 
         if (!text && !file) return;
 
-        // نمایش پیام کاربر
-        let userContent = text;
-        if (file) userContent += `<br><small style="color:#666">📁 فایل پیوست: ${file.name}</small>`;
+        let userContent = text || "";
+        if (file) {
+            userContent += (text ? "<br>" : "") + `<small style="color:#666">📁 فایل پیوست: ${file.name}</small>`;
+        }
 
         messagesDiv.innerHTML += `
             <div class="message-row user-row">
                 <div class="message user-msg">${userContent}</div>
             </div>`;
         
-        // پاک کردن ورودی‌ها
         msgInput.value = '';
         msgInput.style.height = 'auto';
         fileInput.value = '';
@@ -260,31 +257,33 @@
         if (file) formData.append('file', file);
 
         try {
-            const response = await fetch('/chat', { method: 'POST', body: formData });
+            const response = await fetch('/chat', { 
+                method: 'POST', 
+                body: formData 
+            });
+            
             const data = await response.json();
             
-            if(data.error) {
-                messagesDiv.innerHTML += `
-                    <div class="message-row ai-row">
-                        <div class="message ai-msg error-msg">خطا: ${data.error}</div>
-                    </div>`;
-            } else {
-                messagesDiv.innerHTML += `
-                    <div class="message-row ai-row">
-                        <div class="message ai-msg">${data.reply}</div>
-                    </div>`;
+            if (!response.ok) {
+                throw new Error(data.error || 'خطا در سرور');
             }
+
+            messagesDiv.innerHTML += `
+                <div class="message-row ai-row">
+                    <div class="message ai-msg">${data.reply}</div>
+                </div>`;
         } catch (e) { 
             messagesDiv.innerHTML += `
                 <div class="message-row ai-row">
-                    <div class="message ai-msg error-msg">خطا در اتصال به سرور!</div>
+                    <div class="message ai-msg error-msg">خطا: ${e.message}</div>
                 </div>`; 
         }
         
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
 
-    // ارسال با کلید Enter (بدون Shift)
+    document.getElementById('sendBtn').addEventListener('click', send);
+
     document.getElementById('msgInput').addEventListener('keydown', function (e) {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
