@@ -111,6 +111,7 @@
         </div>
         <div class="file-input-wrapper">
             <label for="file-input">📎 ضمیمه فایل(ها)</label>
+            <!-- ویژگی multiple برای انتخاب همزمان فایل‌ها اضافه شد -->
             <input type="file" id="file-input" multiple style="display: none;">
         </div>
     </div>
@@ -143,7 +144,7 @@
         const message = userInput.value.trim();
         if (!message && selectedFiles.length === 0) return;
 
-        appendMessage('user', message || 'ارسال فایل...');
+        appendMessage('user', message || 'ارسال فایل‌ها...');
         userInput.value = '';
         filePreview.innerText = '';
         
@@ -151,12 +152,12 @@
         formData.append('message', message);
         formData.append('selectedModel', modelSelect.value);
         
-        // ارسال تمام فایل‌های انتخاب شده
+        // اضافه کردن همه فایل‌های انتخاب شده به FormData
         selectedFiles.forEach(file => {
             formData.append('files', file);
         });
 
-        const currentFiles = [...selectedFiles]; // کپی برای استفاده بعد از ریست
+        const currentFiles = [...selectedFiles]; 
         selectedFiles = []; 
 
         try {
