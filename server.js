@@ -21,47 +21,59 @@ const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, 'uploads/'),
     filename: (req, file, cb) => cb(null, `${Date.now()}-${file.originalname}`)
 });
-
-// تغییر به array برای دریافت چندین فایل
-const upload = multer({ 
-    storage: storage,
-    limits: { fileSize: 10 * 1024 * 1024 } 
-});
+const upload = multer({ storage: storage, limits: { fileSize: 10 * 1024 * 1024 } });
 
 app.use(express.static('public'));
 app.use(express.json());
+
+// تابع کمکی برای تبدیل فایل به Base64
+const fileToBase64 = (filePath) => {
+    const data = fs.readFileSync(filePath);
+    return data.toString('base64');
+};
 
 app.post('/chat', upload.array('files'), async (req, res) => {
     let uploadedFiles = [];
     try {
         const { message, selectedModel } = req.body;
-        const files = req.files; 
-        let finalMessage = message || '';
+        const files = req.files;
+        
+        let contentArray = [];
+        if (message) contentArray.push({ type: "text", text: message });
 
         if (files && files.length > 0) {
             const textExtensions = ['.txt', '.js', '.php', '.json', '.html', '.css', '.md', '.log', '.yml', '.yaml'];
-            
+
             for (const file of files) {
                 uploadedFiles.push(file.path);
                 const ext = path.extname(file.originalname).toLowerCase();
 
                 if (textExtensions.includes(ext)) {
-                    const content = fs.readFileSync(file.path, 'utf8');
-                    finalMessage += `\n\n--- فایل: ${file.originalname} ---\n${content}`;
+                    // اگر فایل متنی بود
+                    const textContent = fs.readFileSync(file.path, 'utf8');
+                    contentArray.push({ 
+                        type: "text", 
+                        text: `\n--- محتوای فایل: ${file.originalname} ---\n${textContent}` 
+                    });
+                } else if (['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) {
+                    // اگر فایل عکس بود
+                    const base64Image = fileToBase64(file.path);
+                    contentArray.push({
+                        type: "image_url",
+                        image_url: { url: `data:${file.mimetype};base64,${base64Image}` }
+                    });
                 } else {
-                    finalMessage += `\n\n[فایل غیرمتنی: ${file.originalname}]`;
+                    contentArray.push({ type: "text", text: `\n[فایل غیرقابل خواندن: ${file.originalname}]` });
                 }
             }
         }
 
         const response = await openai.chat.completions.create({
-            model: selectedModel || 'Claude Haiku 5.5',
-            messages: [{ role: "user", content: finalMessage }],
+            model: selectedModel || 'GPT-4o',
+            messages: [{ role: "user", content: contentArray }],
         });
 
-        // پاکسازی فایل‌ها
         uploadedFiles.forEach(f => { if (fs.existsSync(f)) fs.unlinkSync(f); });
-
         res.json({ reply: response.choices[0].message.content });
 
     } catch (error) {
