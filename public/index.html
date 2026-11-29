@@ -3,176 +3,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Claude AI Interface</title>
+    <title>GapGPT - AI Chat</title>
     <style>
         :root {
-            --bg: #f7f7f5;
-            --card: #ffffff;
-            --text: #383838;
-            --border: #e5e5df;
-            --accent: #cc785c;
-            --user-bg: #f1f1ef;
+            --bg-color: #f9f7f2;
+            --chat-bg: #ffffff;
+            --text-color: #333;
+            --accent-color: #d4a373;
         }
-
         body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             margin: 0;
             display: flex;
             flex-direction: column;
             height: 100vh;
         }
-
-        header {
-            padding: 15px 20px;
-            background: var(--bg);
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            max-width: 800px;
-            width: 100%;
-            margin: 0 auto;
-        }
-
-        #messages {
+        #chat-container {
             flex: 1;
             overflow-y: auto;
             padding: 20px;
-            width: 100%;
-            max-width: 800px;
-            margin: 0 auto;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 15px;
         }
-
-        .msg-row { display: flex; flex-direction: column; max-width: 85%; }
-        .user-row { align-self: flex-end; }
-        .ai-row { align-self: flex-start; width: 100%; max-width: 100%; }
-
-        .msg {
-            padding: 14px 18px;
-            border-radius: 12px;
-            line-height: 1.7;
-            font-size: 15px;
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            white-space: pre-wrap;
         }
-        .user-msg { background: var(--user-bg); border-top-left-radius: 4px; }
-        .ai-msg { background: var(--card); border: 1px solid var(--border); border-top-right-radius: 4px; }
-        .error-msg { background: #fdf2f2; color: #d93838; border: 1px solid #f8d7d7; }
-
-        .input-area {
-            padding: 20px;
+        .user-message {
+            align-self: flex-end;
+            background-color: var(--accent-color);
+            color: white;
+        }
+        .ai-message {
+            align-self: flex-start;
+            background-color: var(--chat-bg);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        #input-area {
+            background: var(--chat-bg);
+            padding: 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
             max-width: 800px;
-            width: 100%;
             margin: 0 auto;
         }
-
-        .input-box {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-        }
-
-        textarea {
-            width: 100%;
-            border: none;
-            outline: none;
-            resize: none;
-            font-family: inherit;
-            font-size: 15px;
-            min-height: 40px;
-            max-height: 150px;
-        }
-
-        .footer {
+        .input-row {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 10px;
+            gap: 10px;
         }
-
-        .file-btn { font-size: 13px; color: #777; cursor: pointer; }
-        input[type="file"] { display: none; }
-
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+        }
+        select, button, label {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+        }
         button {
-            background: var(--accent);
+            background-color: var(--accent-color);
             color: white;
             border: none;
-            padding: 8px 18px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
+            font-weight: bold;
         }
-        button:disabled { background: #ccc; }
+        #file-preview {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .file-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
     </style>
 </head>
 <body>
 
-<header>
-    <span style="font-weight: bold;">Claude Interface</span>
-    <select id="modelSelect">
-        <option value="Claude Haiku 5.5">Claude Haiku 5.5</option>
-        <option value="GPT-6.2 Astra">GPT-6.2 Astra</option>
-        <option value="Grok 4.6">Grok 4.6</option>
-    </select>
-</header>
+<div id="chat-container"></div>
 
-<div id="messages"></div>
-
-<div class="input-area">
-    <div class="input-box">
-        <textarea id="msgInput" placeholder="پیام خود را بنویسید..." rows="1"></textarea>
-        <div class="footer">
-            <label class="file-btn">
-                📎 انتخاب فایل
-                <input type="file" id="fileInput" onchange="document.getElementById('fn').textContent = this.files[0].name">
-            </label>
-            <span id="fn" style="font-size: 11px; color: #999;"></span>
-            <button id="sendBtn">ارسال ↗</button>
+<div id="input-area">
+    <div class="controls">
+        <div id="file-preview"></div>
+        <div class="input-row">
+            <select id="model-select">
+                <option value="Claude Haiku 5.5">Claude Haiku 5.5</option>
+                <option value="GPT-4o">GPT-4o</option>
+                <option value="GPT-3.5-Turbo">GPT-3.5 Turbo</option>
+            </select>
+            <input type="text" id="user-input" placeholder="پیام خود را بنویسید...">
+            <button id="send-btn">ارسال</button>
+        </div>
+        <div class="file-input-wrapper">
+            <label for="file-input">📎 ضمیمه فایل(ها)</label>
+            <input type="file" id="file-input" multiple style="display: none;">
         </div>
     </div>
 </div>
 
 <script>
-    const msgInput = document.getElementById('msgInput');
-    const fileInput = document.getElementById('fileInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const messagesDiv = document.getElementById('messages');
+    const chatContainer = document.getElementById('chat-container');
+    const userInput = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+    const modelSelect = document.getElementById('model-select');
+    const fileInput = document.getElementById('file-input');
+    const filePreview = document.getElementById('file-preview');
 
-    // تنظیم خودکار ارتفاع متن
-    msgInput.oninput = () => {
-        msgInput.style.height = 'auto';
-        msgInput.style.height = msgInput.scrollHeight + 'px';
-    };
+    let selectedFiles = [];
+
+    fileInput.addEventListener('change', (e) => {
+        selectedFiles = Array.from(e.target.files);
+        filePreview.innerText = selectedFiles.length > 0 ? `📁 ${selectedFiles.length} فایل انتخاب شده` : '';
+    });
+
+    function appendMessage(role, text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${role === 'user' ? 'user-message' : 'ai-message'}`;
+        msgDiv.innerText = text;
+        chatContainer.appendChild(msgDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
 
     async function sendMessage() {
-        const text = msgInput.value.trim();
-        const file = fileInput.files[0];
-        const model = document.getElementById('modelSelect').value;
+        const message = userInput.value.trim();
+        if (!message && selectedFiles.length === 0) return;
 
-        if (!text && !file) return;
-
-        // نمایش پیام کاربر
-        let userHtml = text;
-        if (file) userHtml += `<br><small style="color:#888">📁 ${file.name}</small>`;
+        appendMessage('user', message || 'ارسال فایل...');
+        userInput.value = '';
+        filePreview.innerText = '';
         
-        messagesDiv.innerHTML += `
-            <div class="msg-row user-row"><div class="msg user-msg">${userHtml}</div></div>
-        `;
-        
-        // آماده‌سازی ارسال
-        sendBtn.disabled = true;
-        sendBtn.textContent = "...";
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
         const formData = new FormData();
-        formData.append('message', text);
-        formData.append('selectedModel', model);
-        if (file) formData.append('file', file);
+        formData.append('message', message);
+        formData.append('selectedModel', modelSelect.value);
+        
+        // ارسال تمام فایل‌های انتخاب شده
+        selectedFiles.forEach(file => {
+            formData.append('files', file);
+        });
+
+        const currentFiles = [...selectedFiles]; // کپی برای استفاده بعد از ریست
+        selectedFiles = []; 
 
         try {
             const response = await fetch('/chat', {
@@ -181,29 +166,20 @@
             });
 
             const data = await response.json();
-
-            if (!response.ok) throw new Error(data.error || 'خطای نامشخص');
-
-            messagesDiv.innerHTML += `
-                <div class="msg-row ai-row"><div class="msg ai-msg">${data.reply}</div></div>
-            `;
+            if (data.error) {
+                appendMessage('ai', '❌ خطا: ' + data.error);
+            } else {
+                appendMessage('ai', data.reply);
+            }
         } catch (err) {
-            messagesDiv.innerHTML += `
-                <div class="msg-row ai-row"><div class="msg ai-msg error-msg">خطا: ${err.message}</div></div>
-            `;
-        } finally {
-            sendBtn.disabled = false;
-            sendBtn.textContent = "ارسال ↗";
-            msgInput.value = '';
-            msgInput.style.height = 'auto';
-            fileInput.value = '';
-            document.getElementById('fn').textContent = '';
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            appendMessage('ai', '❌ خطای شبکه یا سرور');
         }
     }
 
-    sendBtn.onclick = sendMessage;
-    msgInput.onkeydown = (e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } };
+    sendBtn.addEventListener('click', sendMessage);
+    userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
 </script>
 
 </body>
