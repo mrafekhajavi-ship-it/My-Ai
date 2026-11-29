@@ -52,15 +52,17 @@ app.post('/chat', upload.single('file'), async (req, res) => {
         let content = [];
         if (message) content.push({ type: "text", text: message });
         
-        if (file) {
-            content.push({
-                type: "input_file",
-                input_file: {
-                    data: fs.readFileSync(file.path),
-                    mime_type: file.mimetype
-                }
-            });
+                if (file) {
+            // خواندن محتوای فایل متنی/کد به صورت متن
+            const fileContent = fs.readFileSync(file.path, 'utf8');
+            
+            // اضافه کردن محتوای فایل به پیام ارسالی به هوش مصنوعی
+            message = (message || '') + `\n\n--- محتوای فایل پیوست (${file.originalname}) ---\n` + fileContent;
+            
+            // به‌روزرسانی محتوای متن
+            content = [{ type: "text", text: message }];
         }
+
 
         const response = await openai.chat.completions.create({
             model: selectedModel || 'Claude Haiku 5.5',
