@@ -3,250 +3,293 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>هوش مصنوعی من</title>
+    <title>Claude Style AI</title>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --chat-bg: #1e293b;
-            --text-color: #f8fafc;
-            --border-color: #334155;
-            --accent-color: #38bdf8;
-            --button-hover: #0ea5e9;
-            --user-msg: #334155;
-            --ai-msg: #1e3a8a;
+            --bg-color: #f7f7f5; /* رنگ پس‌زمینه خاص کلود */
+            --card-bg: #ffffff;
+            --text-color: #383838;
+            --border-color: #e5e5df;
+            --accent-color: #cc785c; /* رنگ نارنجی معروف کلود */
+            --accent-hover: #b8694f;
+            --user-bubble: #f1f1ef;
+            --ai-bubble: #ffffff;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body { 
-            font-family: Tahoma, sans-serif; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             background: var(--bg-color); 
             color: var(--text-color);
             display: flex; 
-            justify-content: center;
+            flex-direction: column;
             align-items: center; 
-            min-height: 100vh;
-            padding: 10px;
+            height: 100vh;
+            margin: 0;
         }
 
-        #chat-container { 
-            width: 100%; 
-            max-width: 700px; 
-            height: 90vh;
-            background: var(--chat-bg); 
-            border-radius: 12px; 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3); 
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-        }
-
+        /* هدر بالا برای انتخاب مدل */
         header {
-            padding: 15px;
-            background: #111827;
-            border-bottom: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 800px;
+            padding: 15px 20px;
             display: flex;
-            flex-direction: column;
-            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-color);
         }
 
         select {
-            width: 100%;
-            padding: 10px;
-            background: var(--chat-bg);
+            padding: 8px 12px;
+            background: var(--card-bg);
             color: var(--text-color);
             border: 1px solid var(--border-color);
-            border-radius: 6px;
-            font-family: Tahoma;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
             outline: none;
+            cursor: pointer;
         }
 
+        /* بخش پیام‌ها */
         #messages { 
             flex: 1; 
+            width: 100%;
+            max-width: 800px;
             overflow-y: auto; 
-            padding: 15px; 
+            padding: 20px; 
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 20px;
         }
 
+        .message-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-width: 85%;
+        }
+
+        .user-row { align-self: flex-end; }
+        .ai-row { align-self: flex-start; width: 100%; max-width: 100%; }
+
         .message {
-            max-width: 80%;
-            padding: 12px 15px;
-            border-radius: 10px;
-            line-height: 1.6;
+            padding: 15px 20px;
+            border-radius: 12px;
+            line-height: 1.7;
+            font-size: 15px;
             word-wrap: break-word;
-            font-size: 14px;
         }
 
         .user-msg { 
-            background: var(--user-msg); 
-            align-self: flex-start;
-            border-bottom-right-radius: 2px;
+            background: var(--user-bubble); 
+            color: var(--text-color);
+            border-top-left-radius: 4px;
         }
 
         .ai-msg { 
-            background: var(--ai-msg); 
-            align-self: flex-end;
-            border-bottom-left-radius: 2px;
+            background: var(--ai-bubble); 
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-top-right-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
         }
 
-        .input-area { 
-            padding: 15px;
-            background: #111827;
-            border-top: 1px solid var(--border-color);
+        /* کادر ورودی پایین (شبیه کلود) */
+        .input-container {
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+            background: var(--bg-color);
+        }
+
+        .input-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
 
-        .input-row {
-            display: flex;
-            gap: 10px;
-        }
-
-        input[type="text"] { 
-            flex: 1;
-            padding: 12px; 
-            background: var(--chat-bg);
+        textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
             color: var(--text-color);
-            border-radius: 6px; 
-            border: 1px solid var(--border-color); 
-            font-family: Tahoma;
+            font-family: inherit;
+            font-size: 15px;
+            resize: none;
             outline: none;
+            min-height: 40px;
+            max-height: 120px;
         }
 
-        input[type="file"] {
-            font-size: 12px;
-            color: #94a3b8;
+        .input-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #f1f1ef;
+            padding-top: 8px;
         }
+
+        .file-label {
+            font-size: 13px;
+            color: #777;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input[type="file"] { display: none; }
 
         button { 
-            padding: 12px 20px; 
             background: var(--accent-color); 
-            color: #0f172a; 
+            color: white; 
             border: none; 
-            border-radius: 6px; 
+            border-radius: 8px; 
+            padding: 8px 16px;
+            font-weight: 600;
             cursor: pointer; 
-            font-weight: bold;
-            font-family: Tahoma;
             transition: background 0.2s;
+            font-family: inherit;
         }
 
-        button:hover { 
-            background: var(--button-hover); 
-        }
+        button:hover { background: var(--accent-hover); }
 
         .error-msg {
-            color: #f87171;
-            text-align: center;
-            font-size: 13px;
+            color: #d93838;
+            background: #fdf2f2;
+            border: 1px solid #f8d7d7;
         }
     </style>
 </head>
 <body>
 
-<div id="chat-container">
     <header>
+        <span style="font-weight: bold; font-size: 16px; color: #555;">Claude Web</span>
         <select id="modelSelect">
             <optgroup label="مدل‌های رایگان (Free Plan)">
-                <option value="Claude Haiku 5.5">Claude Haiku 5.5</option>
-                <option value="GPT-6.2 Astra">GPT-6.2 Astra</option>
-                <option value="GPT-6 Luna">GPT-6 Luna</option>
-                <option value="Grok 4.6">Grok 4.6</option>
-                <option value="Grok 4.7">Grok 4.7</option>
-                <option value="DeepSeek V4.1 Flash 1017">DeepSeek V4.1 Flash 1017</option>
-                <option value="Qwen 3.8 Omni Flash">Qwen 3.8 Omni Flash</option>
-                <option value="GLM-5.3 Flash">GLM-5.3 Flash</option>
+                <option value="Claude Haiku 5.5">Claude Haiku 5.5 (Free)</option>
+                <option value="GPT-6.2 Astra">GPT-6.2 Astra (Free)</option>
+                <option value="GPT-6 Luna">GPT-6 Luna (Free)</option>
+                <option value="Grok 4.6">Grok 4.6 (Free)</option>
+                <option value="Grok 4.7">Grok 4.7 (Free)</option>
+                <option value="DeepSeek V4.1 Flash 1017">DeepSeek V4.1 Flash (Free)</option>
+                <option value="Qwen 3.8 Omni Flash">Qwen 3.8 Omni Flash (Free)</option>
+                <option value="GLM-5.3 Flash">GLM-5.3 Flash (Free)</option>
             </optgroup>
-            <optgroup label="مدل‌های پیشرفته (Other)">
+            <optgroup label="سایر مدل‌ها">
                 <option value="Claude Opus 5.5">Claude Opus 5.5</option>
                 <option value="Claude Sonnet 5">Claude Sonnet 5</option>
-                <option value="Claude Opus 4.8">Claude Opus 4.8</option>
-                <option value="Claude Sonnet 4.6">Claude Sonnet 4.6</option>
-                <option value="Claude Opus 4.7">Claude Opus 4.7</option>
                 <option value="GPT-6 Astra">GPT-6 Astra</option>
-                <option value="GPT-6.1 Sol">GPT-6.1 Sol</option>
-                <option value="GPT-6.2 Sol">GPT-6.2 Sol</option>
-                <option value="GPT-6 Sol">GPT-6 Sol</option>
-                <option value="GPT-6.1 Terra">GPT-6.1 Terra</option>
-                <option value="GPT-5.6 Luna">GPT-5.6 Luna</option>
-                <option value="GPT-5.6 Sol">GPT-5.6 Sol</option>
-                <option value="GPT-5.6 Terra">GPT-5.6 Terra</option>
-                <option value="GPT-5.5">GPT-5.5</option>
-                <option value="Codex Auto Review">Codex Auto Review</option>
                 <option value="Gemini 3.1 Pro">Gemini 3.1 Pro</option>
-                <option value="Grok 4.5">Grok 4.5</option>
-                <option value="DeepSeek-V4-Pro-0813">DeepSeek-V4-Pro-0813</option>
-                <option value="DeepSeek V4 Flash">DeepSeek V4 Flash</option>
-                <option value="DeepSeek V4 Flash Vision (exp)">DeepSeek V4 Flash Vision</option>
                 <option value="DeepSeek V4 Pro">DeepSeek V4 Pro</option>
-                <option value="Qwen3.8 Max">Qwen3.8 Max</option>
-                <option value="Qwen 3.8 Flash">Qwen 3.8 Flash</option>
-                <option value="Kimi K3">Kimi K3</option>
-                <option value="Kimi K2.5">Kimi K2.5</option>
-                <option value="GLM-5.3">GLM-5.3</option>
-                <option value="MiniMax M3.1 Flash">MiniMax M3.1 Flash</option>
             </optgroup>
         </select>
     </header>
 
     <div id="messages">
-        <div class="message ai-msg">سلام! چطور می‌توانم کمکتان کنم؟ مدل مورد نظر را انتخاب کنید و پیام بفرستید.</div>
-    </div>
-
-    <div class="input-area">
-        <input type="file" id="fileInput">
-        <div class="input-row">
-            <input type="text" id="msgInput" placeholder="پیام خود را بنویسید...">
-            <button onclick="send()">ارسال</button>
+        <div class="message-row ai-row">
+            <div class="message ai-msg">درود! من آماده‌ام. چطور می‌توانم در نوشتن، برنامه‌نویسی یا تحلیل فایل‌ها به شما کمک کنم؟</div>
         </div>
     </div>
-</div>
+
+    <div class="input-container">
+        <div class="input-box">
+            <textarea id="msgInput" placeholder="پیام خود را به کلود بنویسید..." rows="1" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'"></textarea>
+            
+            <div class="input-footer">
+                <label class="file-label">
+                    📎 انتخاب فایل
+                    <input type="file" id="fileInput" onchange="updateFileName()">
+                </label>
+                <span id="fileNameDisplay" style="font-size: 12px; color: #666;"></span>
+                <button onclick="send()">ارسال ↗</button>
+            </div>
+        </div>
+    </div>
 
 <script>
+    function updateFileName() {
+        const fileInput = document.getElementById('fileInput');
+        const display = document.getElementById('fileNameDisplay');
+        if (fileInput.files[0]) {
+            display.textContent = fileInput.files[0].name;
+        } else {
+            display.textContent = '';
+        }
+    }
+
     async function send() {
         const msgInput = document.getElementById('msgInput');
         const fileInput = document.getElementById('fileInput');
         const modelSelect = document.getElementById('modelSelect');
         const messagesDiv = document.getElementById('messages');
+        const display = document.getElementById('fileNameDisplay');
 
         const text = msgInput.value.trim();
         const file = fileInput.files[0];
 
         if (!text && !file) return;
 
+        // نمایش پیام کاربر
+        let userContent = text;
+        if (file) userContent += `<br><small style="color:#666">📁 فایل پیوست: ${file.name}</small>`;
+
+        messagesDiv.innerHTML += `
+            <div class="message-row user-row">
+                <div class="message user-msg">${userContent}</div>
+            </div>`;
+        
+        // پاک کردن ورودی‌ها
+        msgInput.value = '';
+        msgInput.style.height = 'auto';
+        fileInput.value = '';
+        display.textContent = '';
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
         const formData = new FormData();
         formData.append('message', text);
         formData.append('selectedModel', modelSelect.value);
         if (file) formData.append('file', file);
-
-        // نمایش پیام کاربر
-        messagesDiv.innerHTML += `<div class="message user-msg"><b>شما:</b> ${text || "ارسال فایل: " + file.name}</div>`;
-        
-        msgInput.value = '';
-        fileInput.value = '';
-        messagesDiv.scrollTop = messagesDiv.scrollHeight;
 
         try {
             const response = await fetch('/chat', { method: 'POST', body: formData });
             const data = await response.json();
             
             if(data.error) {
-                messagesDiv.innerHTML += `<div class="message error-msg">خطا: ${data.error}</div>`;
+                messagesDiv.innerHTML += `
+                    <div class="message-row ai-row">
+                        <div class="message ai-msg error-msg">خطا: ${data.error}</div>
+                    </div>`;
             } else {
-                messagesDiv.innerHTML += `<div class="message ai-msg"><b>AI (${modelSelect.value}):</b><br>${data.reply}</div>`;
+                messagesDiv.innerHTML += `
+                    <div class="message-row ai-row">
+                        <div class="message ai-msg">${data.reply}</div>
+                    </div>`;
             }
         } catch (e) { 
-            messagesDiv.innerHTML += `<div class="message error-msg">خطا در اتصال به سرور!</div>`; 
+            messagesDiv.innerHTML += `
+                <div class="message-row ai-row">
+                    <div class="message ai-msg error-msg">خطا در اتصال به سرور!</div>
+                </div>`; 
         }
         
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
 
-    document.getElementById('msgInput').addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') send();
+    // ارسال با کلید Enter (بدون Shift)
+    document.getElementById('msgInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            send();
+        }
     });
 </script>
 
