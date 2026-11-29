@@ -1,4 +1,3 @@
-require('dotenv').config();
 const express = require('express');
 const multer = require('multer');
 const OpenAI = require('openai');
@@ -6,63 +5,67 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
+const port = process.env.PORT || 3000;
 
-// --- اصلاح اصلی: ساخت خودکار پوشه آپلود ---
-const uploadDir = 'uploads';
+// ۱. اطمینان از وجود پوشه آپلود (بسیار مهم برای رفع ارور Connection Error)
+const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir);
-    console.log('Directory "uploads" created successfully.');
+    fs.mkdirSync(uploadDir, { recursive: true });
+    console.log('✅ Folder "uploads" created.');
 }
 
-const upload = multer({ dest: uploadDir });
-// ---------------------------------------
-
-app.use(express.json());
-app.use(express.static('public'));
-
-const openai = new OpenAI({ 
-    apiKey: process.env.OPENAI_API_KEY,
-    baseURL: "https://freemodel.in/v1" 
+// تنظیمات ذخیره‌سازی فایل‌ها
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, 'uploads/');
+    },
+    filename: (req, file, cb) => {
+        cb(null, Date.now() + '-' + file.originalname);
+    }
 });
+const upload = multer({ storage: storage });
+
+// تنظیمات OpenAI با آدرس FreeModel
+const openai = new OpenAI({
+    apiKey: 'secret-5c13839f86e31b9e7bdbb7bcda3aef9f9598d88f12a9a2bb', // کلید شما
+    baseURL: 'https://freemodel.in/v1'
+});
+
+app.use(express.static('public'));
+app.use(express.json());
 
 app.post('/chat', upload.single('file'), async (req, res) => {
     try {
-        let userMessage = req.body.message || "";
-        const selectedModel = req.body.selectedModel || "gpt-3.5-turbo";
-        let fileContent = "";
+        const { message, selectedModel } = req.body;
+        const file = req.file;
 
-        if (req.file) {
-            const filePath = req.file.path;
-            
-            // بررسی اینکه آیا فایل واقعاً متنی است یا خیر
-            try {
-                fileContent = fs.readFileSync(filePath, 'utf8');
-                userMessage = `[File Content]:\n${fileContent}\n\n[User Question]: ${userMessage}`;
-            } catch (readError) {
-                return res.status(400).json({ error: "فایل ارسالی قابل خواندن نیست (فقط متن)." });
-            }
+        let content = [{ type: "text", text: message }];
 
-            // حذف فایل از سرور بعد از خواندن برای جلوگیری از پر شدن فضای Render
-            fs.unlinkSync(filePath);
+        // اگر فایلی آپلود شده باشه، به پیام اضافه میشه
+        if (file) {
+            content.push({
+                type: "input_file",
+                input_file: {
+                    data: fs.readFileSync(file.path),
+                    mime_type: file.mimetype
+                }
+            });
         }
 
-        if (!userMessage.trim() && !req.file) {
-            return res.status(400).json({ error: "لطفاً پیام یا فایلی ارسال کنید." });
-        }
-
-        const completion = await openai.chat.completions.create({
+        const response = await openai.chat.completions.create({
             model: selectedModel,
-            messages: [{ role: "user", content: userMessage }],
+            messages: [{ role: "user", content: content }],
         });
 
-        res.json({ reply: completion.choices[0].message.content });
+        res.json({ reply: response.choices[0].message.content });
+
     } catch (error) {
-        console.error("Error details:", error);
-        // ارسال پیام خطای دقیق‌تر به کلاینت برای عیب‌یابی بهتر
+        console.error('❌ Error:', error.message);
         res.status(500).json({ error: error.message });
     }
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(port, () => {
+    console.log(`🚀 Server running at http://localhost:${port}`);
+});
  
